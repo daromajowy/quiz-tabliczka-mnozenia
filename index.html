@@ -954,7 +954,6 @@
       let answered = false;
       let results = [];
       let soundEnabled = true;
-      let audioCtx = null;
       let cachedVoices = [];
 
       function refreshVoices() {
@@ -1028,7 +1027,7 @@
             } else if (plVoice) {
               utterance.voice = plVoice;
               utterance.lang = plVoice.lang;
-              utterance.text = 'Jees!';
+              utterance.text = 'Jesss!';
             } else {
               utterance.lang = 'en-US';
               utterance.text = 'Yesss!';
@@ -1056,54 +1055,6 @@
         } catch (e) {
           // Ignore speech synthesis errors
         }
-      }
-
-      function playTone(isCorrect) {
-        if (!soundEnabled) return;
-        try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          if (!audioCtx) {
-            audioCtx = new AudioContextClass();
-          }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-
-          const now = audioCtx.currentTime;
-          if (isCorrect) {
-            const notes = [523.25, 659.25, 783.99]; // C5 -> E5 -> G5
-            notes.forEach((freq, i) => {
-              const osc = audioCtx.createOscillator();
-              const gain = audioCtx.createGain();
-              osc.type = 'sine';
-              osc.frequency.setValueAtTime(freq, now + i * 0.08);
-              gain.gain.setValueAtTime(0.001, now + i * 0.08);
-              gain.gain.exponentialRampToValueAtTime(0.11, now + i * 0.08 + 0.02);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.2);
-              osc.connect(gain);
-              gain.connect(audioCtx.destination);
-              osc.start(now + i * 0.08);
-              osc.stop(now + i * 0.08 + 0.22);
-            });
-          } else {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(240, now);
-            osc.frequency.exponentialRampToValueAtTime(155, now + 0.32);
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + 0.38);
-          }
-        } catch (e) {
-          // Ignore audio restrictions silently
-        }
-        speakReaction(isCorrect);
       }
 
       // Generate 10 questions from POOL.
@@ -1266,13 +1217,13 @@
           const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
           answerInput.classList.add('state-correct');
           setSignal('green');
-          setFeedback('green', `YEES! Zielone światło! ${praise} ${q.a} × ${q.b} = ${q.answer}.`);
-          playTone(true);
+          setFeedback('green', `YESSS! Zielone światło! ${praise} ${q.a} × ${q.b} = ${q.answer}.`);
+          speakReaction(true);
         } else {
           answerInput.classList.add('state-wrong');
           setSignal('red');
           setFeedback('red', `Buuuuu! Czerwone światło! Wpisano ${userAnswer}, a prawidłowy wynik to ${q.a} × ${q.b} = ${q.answer}.`);
-          playTone(false);
+          speakReaction(false);
         }
 
         renderDots();
