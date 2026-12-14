@@ -1024,17 +1024,17 @@
             if (enVoice) {
               utterance.voice = enVoice;
               utterance.lang = enVoice.lang;
-              utterance.text = 'Yaaay!';
+              utterance.text = 'Yesss!';
             } else if (plVoice) {
               utterance.voice = plVoice;
               utterance.lang = plVoice.lang;
-              utterance.text = 'Jeeej!';
+              utterance.text = 'Jees!';
             } else {
               utterance.lang = 'en-US';
-              utterance.text = 'Yaaay!';
+              utterance.text = 'Yesss!';
             }
-            utterance.pitch = 1.55;
-            utterance.rate = 0.9;
+            utterance.pitch = 1.45;
+            utterance.rate = 0.85;
           } else {
             if (plVoice) {
               utterance.voice = plVoice;
@@ -1266,7 +1266,7 @@
           const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
           answerInput.classList.add('state-correct');
           setSignal('green');
-          setFeedback('green', `YAAAY! Zielone światło! ${praise} ${q.a} × ${q.b} = ${q.answer}.`);
+          setFeedback('green', `YEES! Zielone światło! ${praise} ${q.a} × ${q.b} = ${q.answer}.`);
           playTone(true);
         } else {
           answerInput.classList.add('state-wrong');
