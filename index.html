@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabliczka mnożenia — Quiz (wyniki 25–50)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f6f3ea;
+      --bg-dot: #e4decb;
+      --surface: #ffffff;
+      --surface-subtle: #faf8f3;
+      --border: #e4dfd2;
+      --border-strong: #cfc7b4;
+
+      --ink: #1b2434;
+      --ink-muted: #526075;
+      --ink-soft: #6f7c90;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-active: #1e40af;
+      --primary-ring: rgba(37, 99, 235, 0.25);
+
+      --signal-body: #232c3d;
+      --signal-bezel: #151b26;
+      --signal-socket: #111620;
+
+      --green: #16a34a;
+      --green-bright: #22c55e;
+      --green-dim: #1d3627;
+      --green-tint: #ecfdf3;
+      --green-border: #86efac;
+      --green-ink: #14532d;
+
+      --red: #dc2626;
+      --red-bright: #ef4444;
+      --red-dim: #3d1d22;
+      --red-tint: #fef2f2;
+      --red-border: #fca5a5;
+      --red-ink: #7f1d1d;
+
+      --amber: #d97706;
+      --amber-tint: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-ink: #78350f;
+
+      --font-display: 'Fredoka', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+      --radius-card: 20px;
+      --radius-control: 14px;
+      --shadow-card: 0 12px 32px rgba(27, 36, 52, 0.08), 0 2px 6px rgba(27, 36, 52, 0.04);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: #dbeafe;
+      color: var(--ink);
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px 16px 28px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 3.5vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .sound-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      flex-shrink: 0;
+    }
+
+    .sound-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .sound-btn:focus-visible {
+      outline: 3px solid var(--primary-ring);
+      outline-offset: 2px;
+    }
+
+    .sound-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: clamp(20px, 4vw, 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    #quiz-view {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Progress bar with 10 signal dots */
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .progress-label {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-label strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #e8e4d8;
+      border: 2px solid transparent;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, border-color 200ms ease;
+    }
+
+    .dot.current {
+      background: #dbeafe;
+      border-color: var(--primary);
+      transform: scale(1.18);
+    }
+
+    .dot.correct {
+      background: var(--green-bright);
+      border-color: var(--green);
+    }
+
+    .dot.wrong {
+      background: var(--red-bright);
+      border-color: var(--red);
+    }
+
+    /* Quiz Stage: Equation + Traffic Light */
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: clamp(20px, 4vw, 36px);
+      padding: 8px 0;
+    }
+
+    .work-area {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .equation-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px 14px;
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 7vw, 3.85rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eq-op {
+      color: var(--primary);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .eq-eq {
+      color: var(--ink-soft);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .answer-input {
+      width: 132px;
+      height: 82px;
+      font-family: var(--font-display);
+      font-size: clamp(2.3rem, 6vw, 3.25rem);
+      font-weight: 700;
+      text-align: center;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 3px solid var(--border-strong);
+      border-radius: 16px;
+      outline: none;
+      caret-color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .answer-input::placeholder {
+      color: #b7b0a0;
+    }
+
+    .answer-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 5px var(--primary-ring);
+    }
+
+    .answer-input.state-correct {
+      border-color: var(--green);
+      background: var(--green-tint);
+      color: var(--green-ink);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.16);
+    }
+
+    .answer-input.state-wrong {
+      border-color: var(--red);
+      background: var(--red-tint);
+      color: var(--red-ink);
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.16);
+      animation: gentle-shake 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes gentle-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+      88% { transform: translateX(3px); }
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      padding: 15px 28px;
+      border-radius: var(--radius-control);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+      min-height: 56px;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--primary-ring);
+      outline-offset: 3px;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      background: var(--primary-active);
+    }
+
+    .btn-next {
+      background: var(--ink);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(27, 36, 52, 0.22);
+    }
+
+    .btn-next:hover {
+      background: #2b384f;
+    }
+
+    .btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .key-hint {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .key-hint kbd {
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      color: var(--ink-muted);
+    }
+
+    /* Tactile Signal Light (Sygnalizator) */
+    .signal-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .signal-box {
+      background: linear-gradient(180deg, #2d3748 0%, var(--signal-body) 100%);
+      border: 4px solid var(--signal-bezel);
+      border-radius: 34px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 22px rgba(21, 27, 38, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .lamp {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--signal-socket);
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .lamp-lens {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lamp-lens::after {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: 13px;
+      width: 18px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+
+    .lamp-lens svg {
+      width: 34px;
+      height: 34px;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      color: #ffffff;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+    }
+
+    .lamp-red .lamp-lens {
+      background: var(--red-dim);
+    }
+
+    .lamp-green .lamp-lens {
+      background: var(--green-dim);
+    }
+
+    .lamp-red.is-lit .lamp-lens {
+      background: radial-gradient(circle at 38% 35%, #ff7b7b 0%, var(--red-bright) 52%, var(--red) 100%);
+      box-shadow: 0 0 26px rgba(239, 68, 68, 0.78), 0 0 8px rgba(239, 68, 68, 0.9);
+      transform: scale(1.03);
+    }
+
+    .lamp-green.is-lit .lamp-lens {
+      background: radial-gradient(circle at 38% 35%, #7bf2a5 0%, var(--green-bright) 52%, var(--green) 100%);
+      box-shadow: 0 0 26px rgba(34, 197, 94, 0.78), 0 0 8px rgba(34, 197, 94, 0.9);
+      transform: scale(1.03);
+    }
+
+    .lamp.is-lit .lamp-lens svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .signal-caption {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      min-height: 1.2em;
+    }
+
+    .signal-caption.is-green {
+      color: var(--green);
+    }
+
+    .signal-caption.is-red {
+      color: var(--red);
+    }
+
+    /* Feedback Banner */
+    .feedback {
+      min-height: 62px;
+      border-radius: var(--radius-control);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      border: 2px solid transparent;
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+    .feedback svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .feedback.is-green {
+      background: var(--green-tint);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    .feedback.is-red {
+      background: var(--red-tint);
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+
+    .feedback.is-warn {
+      background: var(--amber-tint);
+      border-color: var(--amber-border);
+      color: var(--amber-ink);
+    }
+
+    /* Summary Screen */
+    .summary {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .summary-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 20px 22px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+    }
+
+    .summary-copy h2 {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4vw, 2rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .summary-copy p {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .score-pill {
+      font-family: var(--font-display);
+      font-size: 2.3rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 16px 24px;
+      border-radius: 16px;
+      background: var(--green-tint);
+      color: var(--green-ink);
+      border: 2px solid var(--green-border);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .score-pill.mid {
+      background: var(--amber-tint);
+      color: var(--amber-ink);
+      border-color: var(--amber-border);
+    }
+
+    .score-pill.low {
+      background: var(--red-tint);
+      color: var(--red-ink);
+      border-color: var(--red-border);
+    }
+
+    .results-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-item.ok {
+      border-color: var(--green-border);
+      background: var(--green-tint);
+    }
+
+    .result-item.bad {
+      border-color: var(--red-border);
+      background: var(--red-tint);
+    }
+
+    .result-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-light {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .result-item.ok .mini-light {
+      background: var(--green-bright);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+    }
+
+    .result-item.bad .mini-light {
+      background: var(--red-bright);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+    }
+
+    .result-eq {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .result-note {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--red-ink);
+      white-space: nowrap;
+    }
+
+    .result-item.ok .result-note {
+      color: var(--green-ink);
+    }
+
+    .summary-actions {
+      display: flex;
+      justify-content: flex-start;
+      padding-top: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+      body {
+        justify-content: flex-start;
+        padding-top: 16px;
+      }
+
+      .stage {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        gap: 20px;
+      }
+
+      .work-area {
+        align-items: center;
+        width: 100%;
+      }
+
+      .equation-row {
+        justify-content: center;
+      }
+
+      .actions {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .key-hint {
+        display: none;
+      }
+
+      .signal-box {
+        flex-direction: row;
+        border-radius: 999px;
+        padding: 10px 14px;
+      }
+
+      .lamp {
+        width: 62px;
+        height: 62px;
+      }
+
+      .results-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Tabliczka mnożenia</h1>
+        <p class="brand-sub">10 przykładów z wynikami od 25 do 50</p>
+      </div>
+      <button type="button" id="sound-toggle" class="sound-btn" aria-pressed="true" title="Włącz lub wyłącz dźwięki">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span id="sound-label">Dźwięk wł.</span>
+      </button>
+    </header>
+
+    <section class="card" aria-label="Quiz z tabliczki mnożenia">
+      <!-- Progress header -->
+      <div id="progress-bar" class="progress-bar">
+        <div class="progress-label">
+          Przykład <strong id="current-num">1</strong> z <strong>10</strong>
+        </div>
+        <ol id="progress-dots" class="dots" aria-label="Postęp w quizie"></ol>
+      </div>
+
+      <!-- Active Quiz View -->
+      <div id="quiz-view">
+        <div class="stage">
+          <form id="quiz-form" class="work-area" novalidate>
+            <div class="equation-row" aria-live="off">
+              <span id="factor-a">6</span>
+              <span class="eq-op" aria-hidden="true">&times;</span>
+              <span id="factor-b">8</span>
+              <span class="eq-eq" aria-hidden="true">=</span>
+              <label for="answer-input" class="sr-only">Wpisz wynik mnożenia</label>
+              <input
+                id="answer-input"
+                class="answer-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                maxlength="3"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+                placeholder="?"
+                aria-label="Wynik mnożenia"
+              />
+            </div>
+
+            <div class="actions">
+              <button type="submit" id="check-btn" class="btn btn-primary">
+                <span>Sprawdź wynik</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </button>
+
+              <button type="button" id="next-btn" class="btn btn-next hidden">
+                <span id="next-btn-text">Następny przykład</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+
+              <span id="key-hint" class="key-hint">lub naciśnij <kbd>Enter</kbd></span>
+            </div>
+          </form>
+
+          <!-- Signal Light -->
+          <div class="signal-wrap" aria-label="Sygnalizator świetlny">
+            <div class="signal-box" role="img" aria-label="Sygnalizator czerwonego i zielonego światła">
+              <div id="lamp-red" class="lamp lamp-red">
+                <div class="lamp-lens">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </div>
+              </div>
+              <div id="lamp-green" class="lamp lamp-green">
+                <div class="lamp-lens">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div id="signal-caption" class="signal-caption">Czekam...</div>
+          </div>
+        </div>
+
+        <div id="feedback" class="feedback" role="status" aria-live="polite">
+          <svg id="fb-icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <svg id="fb-icon-ok" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <svg id="fb-icon-bad" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+          <span id="feedback-text">Wpisz wynik i sprawdź, jakie światło się zapali.</span>
+        </div>
+      </div>
+
+      <!-- Summary View -->
+      <div id="summary-view" class="summary hidden" aria-live="polite">
+        <div class="summary-hero">
+          <div class="summary-copy">
+            <h2 id="summary-title">Świetna robota!</h2>
+            <p id="summary-subtitle">Zobacz wszystkie swoje odpowiedzi poniżej.</p>
+          </div>
+          <div id="score-pill" class="score-pill">10 / 10</div>
+        </div>
+
+        <ul id="results-list" class="results-list"></ul>
+
+        <div class="summary-actions">
+          <button type="button" id="restart-btn" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>Nowy quiz (10 przykładów)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TOTAL_QUESTIONS = 10;
+      const MIN_PRODUCT = 25;
+      const MAX_PRODUCT = 50;
+
+      // Build the full standard multiplication table pool (1..10 x 1..10) with products between 25 and 50 inclusive.
+      // Includes both orders (e.g., 6x8 and 8x6) so examples can repeat in swapped order.
+      const POOL = [];
+      for (let a = 1; a <= 10; a++) {
+        for (let b = 1; b <= 10; b++) {
+          const product = a * b;
+          if (product >= MIN_PRODUCT && product <= MAX_PRODUCT) {
+            POOL.push({ a, b, answer: product });
+          }
+        }
+      }
+
+      const PRAISE = [
+        'Brawo!',
+        'Super!',
+        'Świetnie!',
+        'Znakomicie!',
+        'Ekstra!',
+        'Rewelacja!'
+      ];
+
+      // State
+      let questions = [];
+      let currentIndex = 0;
+      let answered = false;
+      let results = [];
+      let soundEnabled = true;
+      let audioCtx = null;
+      let cachedVoices = [];
+
+      function refreshVoices() {
+        if ('speechSynthesis' in window) {
+          cachedVoices = window.speechSynthesis.getVoices() || [];
+        }
+      }
+
+      if ('speechSynthesis' in window) {
+        refreshVoices();
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (e) {
+            // Ignore speech cancel errors
+          }
+        }
+      }
+
+      // DOM elements
+      const progressBar = document.getElementById('progress-bar');
+      const currentNumEl = document.getElementById('current-num');
+      const dotsEl = document.getElementById('progress-dots');
+      const quizView = document.getElementById('quiz-view');
+      const summaryView = document.getElementById('summary-view');
+      const quizForm = document.getElementById('quiz-form');
+      const factorAEl = document.getElementById('factor-a');
+      const factorBEl = document.getElementById('factor-b');
+      const answerInput = document.getElementById('answer-input');
+      const checkBtn = document.getElementById('check-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const nextBtnText = document.getElementById('next-btn-text');
+      const lampRed = document.getElementById('lamp-red');
+      const lampGreen = document.getElementById('lamp-green');
+      const signalCaption = document.getElementById('signal-caption');
+      const feedbackEl = document.getElementById('feedback');
+      const feedbackText = document.getElementById('feedback-text');
+      const fbIconInfo = document.getElementById('fb-icon-info');
+      const fbIconOk = document.getElementById('fb-icon-ok');
+      const fbIconBad = document.getElementById('fb-icon-bad');
+      const summaryTitle = document.getElementById('summary-title');
+      const summarySubtitle = document.getElementById('summary-subtitle');
+      const scorePill = document.getElementById('score-pill');
+      const resultsList = document.getElementById('results-list');
+      const restartBtn = document.getElementById('restart-btn');
+      const soundToggle = document.getElementById('sound-toggle');
+      const soundLabel = document.getElementById('sound-label');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+
+      function speakReaction(isCorrect) {
+        if (!soundEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
+          const plVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pl'));
+          const enVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+
+          const utterance = new SpeechSynthesisUtterance();
+          utterance.volume = 1.0;
+
+          if (isCorrect) {
+            if (enVoice) {
+              utterance.voice = enVoice;
+              utterance.lang = enVoice.lang;
+              utterance.text = 'Yaaay!';
+            } else if (plVoice) {
+              utterance.voice = plVoice;
+              utterance.lang = plVoice.lang;
+              utterance.text = 'Jeeej!';
+            } else {
+              utterance.lang = 'en-US';
+              utterance.text = 'Yaaay!';
+            }
+            utterance.pitch = 1.55;
+            utterance.rate = 0.9;
+          } else {
+            if (plVoice) {
+              utterance.voice = plVoice;
+              utterance.lang = plVoice.lang;
+              utterance.text = 'Buuuuu!';
+            } else if (enVoice) {
+              utterance.voice = enVoice;
+              utterance.lang = enVoice.lang;
+              utterance.text = 'Boooo!';
+            } else {
+              utterance.lang = 'pl-PL';
+              utterance.text = 'Buuuuu!';
+            }
+            utterance.pitch = 0.45;
+            utterance.rate = 0.7;
+          }
+
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {
+          // Ignore speech synthesis errors
+        }
+      }
+
+      function playTone(isCorrect) {
+        if (!soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+
+          const now = audioCtx.currentTime;
+          if (isCorrect) {
+            const notes = [523.25, 659.25, 783.99]; // C5 -> E5 -> G5
+            notes.forEach((freq, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + i * 0.08);
+              gain.gain.setValueAtTime(0.001, now + i * 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.11, now + i * 0.08 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.2);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.08);
+              osc.stop(now + i * 0.08 + 0.22);
+            });
+          } else {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(155, now + 0.32);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.38);
+          }
+        } catch (e) {
+          // Ignore audio restrictions silently
+        }
+        speakReaction(isCorrect);
+      }
+
+      // Generate 10 questions from POOL.
+      // Repeats and swapped pairs (like 8x6 and 6x8) are allowed, while avoiding the exact same question twice in a row
+      // and capping any identical ordered pair to at most 2 appearances per quiz.
+      function generateQuestions() {
+        const picked = [];
+        const counts = new Map();
+
+        while (picked.length < TOTAL_QUESTIONS) {
+          const candidate = POOL[Math.floor(Math.random() * POOL.length)];
+          const key = `${candidate.a}x${candidate.b}`;
+          const prev = picked[picked.length - 1];
+
+          if (prev && prev.a === candidate.a && prev.b === candidate.b) {
+            continue;
+          }
+          if ((counts.get(key) || 0) >= 2) {
+            continue;
+          }
+
+          picked.push({ ...candidate });
+          counts.set(key, (counts.get(key) || 0) + 1);
+        }
+
+        // Ensure at least one swapped pair appears when possible so the child practices commutativity (e.g. 6x8 and 8x6)
+        const hasSwappedPair = picked.some((q, idx) =>
+          q.a !== q.b &&
+          picked.some((other, oIdx) => oIdx !== idx && other.a === q.b && other.b === q.a)
+        );
+
+        if (!hasSwappedPair) {
+          const swappableIndex = picked.findIndex((q) => q.a !== q.b);
+          if (swappableIndex !== -1) {
+            const base = picked[swappableIndex];
+            // Pick a distant index to replace with the swapped pair
+            let targetIndex = (swappableIndex + 4) % TOTAL_QUESTIONS;
+            if (targetIndex === swappableIndex) {
+              targetIndex = (swappableIndex + 2) % TOTAL_QUESTIONS;
+            }
+            picked[targetIndex] = { a: base.b, b: base.a, answer: base.answer };
+          }
+        }
+
+        return picked;
+      }
+
+      function renderDots() {
+        dotsEl.innerHTML = '';
+        for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+          const li = document.createElement('li');
+          li.className = 'dot';
+          if (i < results.length) {
+            li.classList.add(results[i].correct ? 'correct' : 'wrong');
+            li.title = `Przykład ${i + 1}: ${results[i].correct ? 'Dobrze' : 'Błąd'}`;
+          } else if (i === currentIndex && summaryView.classList.contains('hidden')) {
+            li.classList.add('current');
+            li.title = `Przykład ${i + 1}: Aktualny`;
+          }
+          dotsEl.appendChild(li);
+        }
+      }
+
+      function setSignal(state) {
+        lampRed.classList.remove('is-lit');
+        lampGreen.classList.remove('is-lit');
+        signalCaption.classList.remove('is-green', 'is-red');
+
+        if (state === 'green') {
+          lampGreen.classList.add('is-lit');
+          signalCaption.textContent = 'Zielone!';
+          signalCaption.classList.add('is-green');
+        } else if (state === 'red') {
+          lampRed.classList.add('is-lit');
+          signalCaption.textContent = 'Czerwone!';
+          signalCaption.classList.add('is-red');
+        } else {
+          signalCaption.textContent = 'Czekam...';
+        }
+      }
+
+      function setFeedback(type, message) {
+        feedbackEl.classList.remove('is-green', 'is-red', 'is-warn');
+        fbIconInfo.classList.add('hidden');
+        fbIconOk.classList.add('hidden');
+        fbIconBad.classList.add('hidden');
+
+        if (type === 'green') {
+          feedbackEl.classList.add('is-green');
+          fbIconOk.classList.remove('hidden');
+        } else if (type === 'red') {
+          feedbackEl.classList.add('is-red');
+          fbIconBad.classList.remove('hidden');
+        } else if (type === 'warn') {
+          feedbackEl.classList.add('is-warn');
+          fbIconInfo.classList.remove('hidden');
+        } else {
+          fbIconInfo.classList.remove('hidden');
+        }
+
+        feedbackText.textContent = message;
+      }
+
+      function showQuestion() {
+        const q = questions[currentIndex];
+        answered = false;
+
+        currentNumEl.textContent = String(currentIndex + 1);
+        factorAEl.textContent = String(q.a);
+        factorBEl.textContent = String(q.b);
+
+        answerInput.value = '';
+        answerInput.readOnly = false;
+        answerInput.classList.remove('state-correct', 'state-wrong');
+
+        checkBtn.classList.remove('hidden');
+        nextBtn.classList.add('hidden');
+
+        setSignal('idle');
+        setFeedback('info', 'Wpisz wynik i sprawdź, jakie światło się zapali.');
+        renderDots();
+
+        answerInput.focus();
+      }
+
+      function checkAnswer() {
+        if (answered) {
+          goNext();
+          return;
+        }
+
+        const raw = answerInput.value.trim();
+        if (raw === '') {
+          setFeedback('warn', 'Najpierw wpisz liczbę w pole z wynikiem.');
+          answerInput.focus();
+          return;
+        }
+
+        const userAnswer = parseInt(raw, 10);
+        if (Number.isNaN(userAnswer)) {
+          setFeedback('warn', 'Wpisz poprawną liczbę.');
+          answerInput.focus();
+          return;
+        }
+
+        const q = questions[currentIndex];
+        const isCorrect = userAnswer === q.answer;
+        answered = true;
+        answerInput.readOnly = true;
+
+        results.push({
+          a: q.a,
+          b: q.b,
+          answer: q.answer,
+          userAnswer,
+          correct: isCorrect
+        });
+
+        if (isCorrect) {
+          const praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+          answerInput.classList.add('state-correct');
+          setSignal('green');
+          setFeedback('green', `YAAAY! Zielone światło! ${praise} ${q.a} × ${q.b} = ${q.answer}.`);
+          playTone(true);
+        } else {
+          answerInput.classList.add('state-wrong');
+          setSignal('red');
+          setFeedback('red', `Buuuuu! Czerwone światło! Wpisano ${userAnswer}, a prawidłowy wynik to ${q.a} × ${q.b} = ${q.answer}.`);
+          playTone(false);
+        }
+
+        renderDots();
+
+        checkBtn.classList.add('hidden');
+        nextBtnText.textContent =
+          currentIndex === TOTAL_QUESTIONS - 1 ? 'Zobacz podsumowanie' : 'Następny przykład';
+        nextBtn.classList.remove('hidden');
+        nextBtn.focus();
+      }
+
+      function goNext() {
+        stopSpeech();
+        if (currentIndex < TOTAL_QUESTIONS - 1) {
+          currentIndex += 1;
+          showQuestion();
+        } else {
+          showSummary();
+        }
+      }
+
+      function showSummary() {
+        quizView.classList.add('hidden');
+        summaryView.classList.remove('hidden');
+        progressBar.classList.add('hidden');
+
+        const correctCount = results.filter((r) => r.correct).length;
+        scorePill.textContent = `${correctCount} / ${TOTAL_QUESTIONS}`;
+        scorePill.classList.remove('mid', 'low');
+
+        if (correctCount === TOTAL_QUESTIONS) {
+          summaryTitle.textContent = 'Mistrz tabliczki mnożenia!';
+          summarySubtitle.textContent = 'Wszystkie 10 świateł jest zielonych. Niesamowity wynik!';
+        } else if (correctCount >= 8) {
+          summaryTitle.textContent = 'Świetna robota!';
+          summarySubtitle.textContent = 'Prawie same zielone światła. Jeszcze chwila i będzie 10 na 10!';
+        } else if (correctCount >= 5) {
+          summaryTitle.textContent = 'Dobra próba!';
+          summarySubtitle.textContent = 'Sprawdź czerwone przykłady poniżej i zagraj jeszcze raz.';
+          scorePill.classList.add('mid');
+        } else {
+          summaryTitle.textContent = 'Świetny trening!';
+          summarySubtitle.textContent = 'Tabliczka mnożenia potrzebuje ćwiczeń. Spróbuj jeszcze raz!';
+          scorePill.classList.add('low');
+        }
+
+        resultsList.innerHTML = '';
+        results.forEach((r) => {
+          const li = document.createElement('li');
+          li.className = `result-item ${r.correct ? 'ok' : 'bad'}`;
+
+          const left = document.createElement('div');
+          left.className = 'result-left';
+
+          const light = document.createElement('span');
+          light.className = 'mini-light';
+          light.setAttribute('aria-hidden', 'true');
+
+          const eq = document.createElement('span');
+          eq.className = 'result-eq';
+          eq.textContent = `${r.a} × ${r.b} = ${r.answer}`;
+
+          left.appendChild(light);
+          left.appendChild(eq);
+
+          const note = document.createElement('span');
+          note.className = 'result-note';
+          note.textContent = r.correct ? 'Zielone' : `Twoje: ${r.userAnswer}`;
+
+          li.appendChild(left);
+          li.appendChild(note);
+          resultsList.appendChild(li);
+        });
+
+        restartBtn.focus();
+      }
+
+      function startQuiz() {
+        stopSpeech();
+        questions = generateQuestions();
+        currentIndex = 0;
+        results = [];
+        answered = false;
+
+        summaryView.classList.add('hidden');
+        quizView.classList.remove('hidden');
+        progressBar.classList.remove('hidden');
+
+        showQuestion();
+      }
+
+      // Event Listeners
+      answerInput.addEventListener('input', function () {
+        const cleaned = this.value.replace(/[^0-9]/g, '');
+        if (this.value !== cleaned) {
+          this.value = cleaned;
+        }
+      });
+
+      quizForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        checkAnswer();
+      });
+
+      nextBtn.addEventListener('click', function () {
+        goNext();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (
+          e.key === 'Enter' &&
+          answered &&
+          summaryView.classList.contains('hidden') &&
+          document.activeElement !== nextBtn &&
+          document.activeElement !== soundToggle
+        ) {
+          e.preventDefault();
+          goNext();
+        }
+      });
+
+      restartBtn.addEventListener('click', function () {
+        startQuiz();
+      });
+
+      soundToggle.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        if (!soundEnabled) {
+          stopSpeech();
+        }
+        soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+        soundLabel.textContent = soundEnabled ? 'Dźwięk wł.' : 'Dźwięk wył.';
+        iconSoundOn.classList.toggle('hidden', !soundEnabled);
+        iconSoundOff.classList.toggle('hidden', soundEnabled);
+      });
+
+      // Boot
+      startQuiz();
+    })();
+  </script>
+</body>
+</html>
